@@ -1,15 +1,28 @@
 const std = @import("std");
-const Io = std.Io;
+const builtin = @import("builtin");
+const eql = std.mem.eql;
+
+const core = @import("core.zig");
 
 pub fn main(init: std.process.Init) !void {
-    _ = init;
-    std.debug.print("All your {s} are belong to us.\n", .{"codebase"});
+    core.io = init.io;
+
+    var debug_gpa: std.heap.DebugAllocator(.{ .stack_trace_frames = 64 }) = .init;
+    defer _ = debug_gpa.deinit();
+    core.alloc = if (builtin.mode != .Debug) init.gpa else debug_gpa.allocator();
+
+    const args = init.minimal.args.vector;
+    if (args.len == 0) {
+        return error.NoPuzzleArg;
+    }
+    const last_arg = std.mem.span(args[args.len - 1]);
+    const result = b: {
+        if (eql(u8, last_arg, "1a")) break :b @import("day1a.zig").solve();
+        return error.PuzzleNotFound;
+    };
+    std.debug.print("{}\n", .{result});
 }
 
-test "simple test" {
-    const gpa = std.testing.allocator;
-    var list: std.ArrayList(i32) = .empty;
-    defer list.deinit(gpa);
-    try list.append(gpa, 42);
-    try std.testing.expectEqual(@as(i32, 42), list.pop());
+test {
+    std.testing.refAllDecls(@This());
 }
