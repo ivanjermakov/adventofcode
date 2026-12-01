@@ -18,7 +18,8 @@ pub fn main(init: std.process.Init) !void {
     const input = try core.readInput(last_arg);
     defer core.alloc.free(input);
     const result = b: {
-        if (eql(u8, last_arg, "1a")) break :b try @import("day1a.zig").solve(input);
+        if (eql(u8, last_arg, "1a")) break :b try @import("day1.zig").solve(input, .most);
+        if (eql(u8, last_arg, "1b")) break :b try @import("day1.zig").solve(input, .least);
         return error.PuzzleNotFound;
     };
     std.debug.print("{}\n", .{result});

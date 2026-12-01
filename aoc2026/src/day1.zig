@@ -1,7 +1,9 @@
 const std = @import("std");
 const core = @import("core.zig");
 
-pub fn solve(input: []const u8) !u32 {
+pub const Order = enum { most, least };
+
+pub fn solve(input: []const u8, order: Order) !u32 {
     var dict: std.AutoHashMapUnmanaged(u32, u32) = .empty;
     defer dict.deinit(core.alloc);
     var line_iter = std.mem.splitScalar(u8, input, '\n');
@@ -27,11 +29,14 @@ pub fn solve(input: []const u8) !u32 {
     }
 
     const cmp = struct {
-        fn lessThan(_: void, a: Entry, b: Entry) bool {
-            return a.v > b.v;
+        fn lessThan(ord: Order, a: Entry, b: Entry) bool {
+            return switch (ord) {
+                .most => a.v > b.v,
+                .least => a.v < b.v,
+            };
         }
     }.lessThan;
-    std.mem.sort(Entry, entries, {}, cmp);
+    std.mem.sort(Entry, entries, order, cmp);
 
     var sum: u32 = 1;
     for (0..3) |i| sum *= entries[i].k;
@@ -62,6 +67,34 @@ test {
         \\43
         \\76
     ;
-    const result = try solve(input);
+    const result = try solve(input, .most);
     try std.testing.expectEqual(186276, result);
+}
+
+test {
+    const input =
+        \\57
+        \\57
+        \\55
+        \\57
+        \\76
+        \\78
+        \\57
+        \\45
+        \\43
+        \\78
+        \\43
+        \\76
+        \\43
+        \\78
+        \\57
+        \\45
+        \\57
+        \\76
+        \\43
+        \\43
+        \\76
+    ;
+    const result = try solve(input, .least);
+    try std.testing.expectEqual(193050, result);
 }
