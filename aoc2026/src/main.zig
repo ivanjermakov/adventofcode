@@ -1,7 +1,6 @@
 const std = @import("std");
 const builtin = @import("builtin");
 const eql = std.mem.eql;
-
 const core = @import("core.zig");
 
 pub fn main(init: std.process.Init) !void {
@@ -16,13 +15,16 @@ pub fn main(init: std.process.Init) !void {
         return error.NoPuzzleArg;
     }
     const last_arg = std.mem.span(args[args.len - 1]);
+    const input = try core.readInput(last_arg);
+    defer core.alloc.free(input);
     const result = b: {
-        if (eql(u8, last_arg, "1a")) break :b @import("day1a.zig").solve();
+        if (eql(u8, last_arg, "1a")) break :b try @import("day1a.zig").solve(input);
         return error.PuzzleNotFound;
     };
     std.debug.print("{}\n", .{result});
 }
 
 test {
+    core.alloc = std.testing.allocator;
     std.testing.refAllDecls(@This());
 }
