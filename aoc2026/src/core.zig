@@ -11,3 +11,17 @@ pub fn readInput(day: []const u8) ![]u8 {
     defer alloc.free(path);
     return std.Io.Dir.cwd().readFileAlloc(io, path, alloc, .unlimited);
 }
+
+pub const Pos2i = struct {
+    x: i32 = 0,
+    y: i32 = 0,
+
+    pub fn add(a: Pos2i, b: Pos2i) Pos2i {
+        return .{ .x = a.x + b.x, .y = a.y + b.y };
+    }
+
+    pub fn sub(a: Pos2i, b: Pos2i) Pos2i {
+        return .{ .x = a.x - b.x, .y = a.y - b.y };
+    }
+};
+

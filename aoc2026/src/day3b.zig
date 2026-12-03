@@ -1,19 +1,18 @@
 const std = @import("std");
 const core = @import("core.zig");
-
-const Pos2 = [2]i32;
+const Pos2i = core.Pos2i;
 
 pub fn solve(input: []const u8) !u32 {
-    var map: std.AutoHashMapUnmanaged(Pos2, void) = .empty;
+    var map: std.AutoHashMapUnmanaged(Pos2i, void) = .empty;
     defer map.deinit(core.alloc);
-    var ps: std.ArrayListUnmanaged(Pos2) = .empty;
+    var ps: std.ArrayListUnmanaged(Pos2i) = .empty;
     defer ps.deinit(core.alloc);
-    var pos: Pos2 = @splat(0);
+    var pos: Pos2i = .{};
     for (input) |c| {
         switch (c) {
             '\n' => {
-                pos[0] = 0;
-                pos[1] += 1;
+                pos.x = 0;
+                pos.y += 1;
                 continue;
             },
             '#' => {
@@ -23,7 +22,7 @@ pub fn solve(input: []const u8) !u32 {
             '.' => {},
             else => unreachable,
         }
-        pos[0] += 1;
+        pos.x += 1;
     }
 
     var count: u32 = 0;
@@ -32,10 +31,10 @@ pub fn solve(input: []const u8) !u32 {
         for (0..ps.items.len) |j| {
             if (i == j) continue;
             const b = ps.items[j];
-            if (!(a[0] < b[0] and a[1] <= b[1])) continue;
-            const d: Pos2 = .{ b[0] - a[0], b[1] - a[1] };
-            if (map.contains(.{ a[0] + d[1], a[1] - d[0] }) and
-                map.contains(.{ b[0] + d[1], b[1] - d[0] })) count += 1;
+            if (!(a.x < b.x and a.y <= b.y)) continue;
+            const d = b.sub(a);
+            const shear: Pos2i = .{ .x = d.y, .y = -d.x };
+            if (map.contains(a.add(shear)) and map.contains(b.add(shear))) count += 1;
         }
     }
 
