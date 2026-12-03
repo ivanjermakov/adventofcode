@@ -28,7 +28,7 @@ pub fn solve(input: []const u8) !u32 {
     var count: u32 = 0;
     for (0..ps.items.len) |i| {
         const a = ps.items[i];
-        for (0..ps.items.len) |j| {
+        for (i..ps.items.len) |j| {
             if (i == j) continue;
             const b = ps.items[j];
             if (!(a.x < b.x and a.y <= b.y)) continue;
