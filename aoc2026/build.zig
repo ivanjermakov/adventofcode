@@ -16,7 +16,7 @@ pub fn build(b: *std.Build) void {
     });
     b.installArtifact(exe);
 
-    const run_step = b.step("run", "Run the app");
+    const run_step = b.step("run", "");
     const run_cmd = b.addRunArtifact(exe);
     run_step.dependOn(&run_cmd.step);
     run_cmd.step.dependOn(b.getInstallStep());
@@ -25,18 +25,13 @@ pub fn build(b: *std.Build) void {
         run_cmd.addArgs(args);
     }
 
-    const mod_tests = b.addTest(.{
+    const tests = b.addTest(.{
         .root_module = root_module,
     });
-    const run_mod_tests = b.addRunArtifact(mod_tests);
+    const run_tests = b.addRunArtifact(tests);
 
-    const exe_tests = b.addTest(.{
-        .root_module = exe.root_module,
-    });
-    const run_exe_tests = b.addRunArtifact(exe_tests);
-    const test_step = b.step("test", "Run tests");
-    test_step.dependOn(&run_mod_tests.step);
-    test_step.dependOn(&run_exe_tests.step);
+    const test_step = b.step("test", "");
+    test_step.dependOn(&run_tests.step);
 
     const check_step = b.step("check", "");
     const exe_check = b.addExecutable(.{
@@ -44,8 +39,9 @@ pub fn build(b: *std.Build) void {
         .root_module = root_module,
     });
     check_step.dependOn(&exe_check.step);
-    const exe_check_test = b.addTest(.{
+
+    const test_check = b.addTest(.{
         .root_module = root_module,
     });
-    check_step.dependOn(&exe_check_test.step);
+    check_step.dependOn(&test_check.step);
 }
