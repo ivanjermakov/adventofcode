@@ -11,7 +11,7 @@ pub fn solve(input: []const u8) !u32 {
     return result;
 }
 
-fn cost(barcode: []const u8) !u32 {
+pub fn cost(barcode: []const u8) !u32 {
     var constraints: std.AutoHashMapUnmanaged(u32, std.AutoHashMapUnmanaged(u8, void)) = .empty;
     defer constraints.deinit(core.alloc);
     for (1..barcode.len + 1) |c| {

@@ -25,6 +25,7 @@ pub fn main(init: std.process.Init) !void {
         if (eql(u8, last_arg, "3a")) break :b try @import("day3a.zig").solve(input);
         if (eql(u8, last_arg, "3b")) break :b try @import("day3b.zig").solve(input);
         if (eql(u8, last_arg, "4a")) break :b try @import("day4a.zig").solve(input);
+        if (eql(u8, last_arg, "4b")) break :b try @import("day4b.zig").solve(input);
         return error.PuzzleNotFound;
     };
     std.debug.print("{}\n", .{result});
