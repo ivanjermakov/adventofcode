@@ -6,6 +6,7 @@ Personal AOC solutions
 
 | Year  | Stars
 | ---   | ---
+| 2026  |   8⭐
 | 2025  |  24⭐
 | 2024  |  34⭐
 | 2023  |  50⭐
