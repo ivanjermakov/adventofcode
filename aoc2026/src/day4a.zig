@@ -14,11 +14,14 @@ pub fn solve(input: []const u8) !u32 {
 pub fn cost(barcode: []const u8) !u32 {
     var constraints: std.AutoHashMapUnmanaged(u32, std.AutoHashMapUnmanaged(u8, void)) = .empty;
     defer constraints.deinit(core.alloc);
-    for (1..barcode.len + 1) |c| {
-        defer constraints.clearRetainingCapacity();
+    defer {
+        var it = constraints.valueIterator();
+        while (it.next()) |v| v.deinit(core.alloc);
+    }
+    b: for (1..barcode.len + 1) |c| {
         defer {
             var it = constraints.valueIterator();
-            while (it.next()) |v| v.deinit(core.alloc);
+            while (it.next()) |v| v.clearRetainingCapacity();
         }
         for (barcode, 0..) |p, i| {
             if (p == '?') continue;
@@ -26,13 +29,9 @@ pub fn cost(barcode: []const u8) !u32 {
             var gop = try constraints.getOrPut(core.alloc, idx);
             if (!gop.found_existing) gop.value_ptr.* = .empty;
             try gop.value_ptr.put(core.alloc, p, {});
+            if (gop.value_ptr.size > 1) continue :b;
         }
-        var it = constraints.valueIterator();
-        while (it.next()) |v| {
-            if (v.size > 1) break;
-        } else {
-            return @intCast(c);
-        }
+        return @intCast(c);
     }
     unreachable;
 }
