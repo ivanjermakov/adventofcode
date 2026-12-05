@@ -35,37 +35,31 @@ pub fn solve(input: []const u8) !u32 {
     return sum;
 }
 
-const Button = struct {
-    const Op = union(enum) {
-        add: u32,
-        mul: u32,
-        div: u32,
-        sub: struct { from: u8, to: u8 },
-        oct,
-        bksp,
-    };
+pub const Button = union(enum) {
+    add: u32,
+    mul: u32,
+    div: u32,
+    sub: struct { from: u8, to: u8 },
+    oct,
+    bksp,
 
-    op: Op,
-
-    fn init(inst: []const u8) !Button {
-        var self: Button = undefined;
-        self.op = b: switch (inst[1]) {
-            '*' => break :b .{ .mul = try parseInt(u32, inst[2..if (std.ascii.isDigit(inst[3])) 4 else 3], 10) },
-            '/' => break :b .{ .div = try parseInt(u32, inst[2..3], 10) },
-            'o' => break :b .oct,
-            'b' => break :b .bksp,
+    pub fn init(inst: []const u8) !Button {
+        return switch (inst[1]) {
+            '*' => .{ .mul = try parseInt(u32, inst[2..if (std.ascii.isDigit(inst[3])) 4 else 3], 10) },
+            '/' => .{ .div = try parseInt(u32, inst[2..3], 10) },
+            'o' => .oct,
+            'b' => .bksp,
             else => {
-                if (inst[2] == '-') break :b .{
+                if (inst[2] == '-') return .{
                     .sub = .{ .from = inst[1], .to = inst[4] },
                 };
-                break :b .{ .add = try parseInt(u32, inst[1..2], 10) };
+                return .{ .add = try parseInt(u32, inst[1..2], 10) };
             },
         };
-        return self;
     }
 
-    fn press(self: Button, acc: u32) u32 {
-        return switch (self.op) {
+    pub fn press(self: Button, acc: u32) u32 {
+        return switch (self) {
             .add => |o| return acc * 10 + o,
             .mul => |o| return acc * o,
             .div => |o| return @divFloor(acc, o),
@@ -77,12 +71,13 @@ const Button = struct {
             },
             .oct => {
                 // https://en.wikipedia.org/wiki/Octal#:~:text=100-,An,112
-                if (acc == 0) return 0;
                 var n: u32 = acc;
-                var i: u32 = 0;
-                while (n != 0) : (n >>= 3) i = 10 * i + (n & 0b111);
                 var res: u32 = 0;
-                while (i != 0) : (i /= 10) res = 10 * res + i % 10;
+                var place: u32 = 1;
+                while (n != 0) : (n >>= 3) {
+                    res += @as(u32, n & 0b111) * place;
+                    place *= 10;
+                }
                 return res;
             },
             .bksp => return @divFloor(acc, 10),
