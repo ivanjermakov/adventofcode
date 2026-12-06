@@ -25,7 +25,7 @@ pub fn solve(input: []const u8) !u32 {
     return center.?;
 }
 
-fn dissolve(edges: *std.ArrayListUnmanaged(Edge)) !?u32 {
+pub fn dissolve(edges: *std.ArrayListUnmanaged(Edge)) !?u32 {
     var dict: std.AutoHashMapUnmanaged(u32, u8) = .empty;
     defer dict.deinit(core.alloc);
     for (edges.items) |e| {
@@ -61,7 +61,7 @@ fn dissolve(edges: *std.ArrayListUnmanaged(Edge)) !?u32 {
     return center;
 }
 
-const Edge = struct {
+pub const Edge = struct {
     a: u32,
     b: u32,
 };

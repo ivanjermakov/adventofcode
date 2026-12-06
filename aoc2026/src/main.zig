@@ -17,7 +17,7 @@ pub fn main(init: std.process.Init) !void {
     const last_arg = std.mem.span(args[args.len - 1]);
     const input = try core.readInput(last_arg);
     defer core.alloc.free(input);
-    const result = b: {
+    const result: ?u32 = b: {
         if (eql(u8, last_arg, "1a")) break :b try @import("day1.zig").solve(input, .most);
         if (eql(u8, last_arg, "1b")) break :b try @import("day1.zig").solve(input, .least);
         if (eql(u8, last_arg, "2a")) break :b try @import("day2a.zig").solve(input);
@@ -29,9 +29,14 @@ pub fn main(init: std.process.Init) !void {
         if (eql(u8, last_arg, "5a")) break :b try @import("day5a.zig").solve(input);
         if (eql(u8, last_arg, "5b")) break :b try @import("day5b.zig").solve(input);
         if (eql(u8, last_arg, "6a")) break :b try @import("day6a.zig").solve(input);
+        if (eql(u8, last_arg, "6b")) break :b null;
         return error.PuzzleNotFound;
     };
-    std.debug.print("{}\n", .{result});
+    if (result) |r| std.debug.print("{}\n", .{r});
+
+    if (eql(u8, last_arg, "6b")) std.debug.print("{any}\n", .{
+        try @import("day6b.zig").solve(input, 2026, .{ .{ 47, 30 }, .{ 29, 59 }, .{ 56, 35 } }),
+    });
 }
 
 test {
