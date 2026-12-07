@@ -2,7 +2,7 @@ const std = @import("std");
 const parseInt = std.fmt.parseInt;
 const core = @import("core.zig");
 
-pub fn solve(input: []const u8) ![2]i32 {
+pub fn solve(input: []const u8, target: []const u8) ![2]i32 {
     var map: std.StringHashMapUnmanaged(std.ArrayListUnmanaged(Constraint)) = .empty;
     defer map.deinit(core.alloc);
     defer {
@@ -19,7 +19,7 @@ pub fn solve(input: []const u8) ![2]i32 {
         try gop.value_ptr.append(core.alloc, p.c);
     }
 
-    return (try resolve("SHOVEL", &map, 0)).?;
+    return (try resolve(target, &map, 0)).?;
 }
 
 pub fn resolve(location: []const u8, map: *std.StringHashMapUnmanaged(std.ArrayListUnmanaged(Constraint)), depth: usize) !?[2]i32 {
@@ -67,12 +67,12 @@ pub fn resolve(location: []const u8, map: *std.StringHashMapUnmanaged(std.ArrayL
     return null;
 }
 
-const Constraint = union(enum) {
+pub const Constraint = union(enum) {
     abs: [2]i32,
     rel: struct { from: []const u8, p: [2]i32 },
     between: [2][]const u8,
 
-    fn parse(s: []const u8) !struct { name: []const u8, c: Constraint } {
+    pub fn parse(s: []const u8) !struct { name: []const u8, c: Constraint } {
         const idx_space = std.mem.findScalar(u8, s, ' ').?;
         const idx_space_last = std.mem.findScalarLast(u8, s, ' ').?;
         const c: Constraint = b: {
@@ -108,6 +108,6 @@ test {
         \\F is at 9960,13817
         \\D is between E and B
     ;
-    const result = try solve(input);
+    const result = try solve(input, "SHOVEL");
     try std.testing.expectEqual(.{ 10185, 13797 }, result);
 }
