@@ -18,14 +18,53 @@ pub fn solve(input: []const u8) ![2]i32 {
         if (!gop.found_existing) gop.value_ptr.* = .empty;
         try gop.value_ptr.append(core.alloc, p.c);
     }
-    {
-        var it = map.iterator();
-        while (it.next()) |e| {
-            std.debug.print("{s}, {any}\n", .{ e.key_ptr.*, e.value_ptr.items[0] });
-        }
-    }
 
-    return .{ 0, 0 };
+    return (try resolve("SHOVEL", &map, 0)).?;
+}
+
+pub fn resolve(location: []const u8, map: *std.StringHashMapUnmanaged(std.ArrayListUnmanaged(Constraint)), depth: usize) !?[2]i32 {
+    // for (0..depth * 4) |_| std.debug.print(" ", .{});
+    // std.debug.print("resolving {s}\n", .{location});
+    const v = map.getPtr(location).?;
+
+    const abs = out: {
+        const c_abs = b: {
+            for (v.items) |c| if (std.meta.activeTag(c) == .abs) break :b c.abs;
+            break :b null;
+        };
+        if (c_abs) |abs| break :out abs;
+
+        const c_rel = b: {
+            for (v.items) |c| if (std.meta.activeTag(c) == .rel) break :b c;
+            break :b null;
+        };
+        if (c_rel) |rel| {
+            if (try resolve(rel.rel.from, map, depth + 1)) |from| {
+                break :out .{ from[0] + rel.rel.p[0], from[1] + rel.rel.p[1] };
+            }
+        }
+
+        for (v.items) |c| {
+            if (std.meta.activeTag(c) != .between) continue;
+            const between = c.between;
+            const a = try resolve(between[0], map, depth + 1);
+            const b = try resolve(between[1], map, depth + 1);
+            if (a != null and b != null) {
+                break :out .{ @divExact(a.?[0] + b.?[0], 2), @divExact(a.?[1] + b.?[1], 2) };
+            }
+        }
+
+        break :out null;
+    };
+
+    if (abs) |p| {
+        // for (0..(depth + 1) * 4) |_| std.debug.print(" ", .{});
+        // std.debug.print("{s} is at {any}\n", .{ location, p });
+        v.clearRetainingCapacity();
+        try v.append(core.alloc, .{ .abs = p });
+        return p;
+    }
+    return null;
 }
 
 const Constraint = union(enum) {
