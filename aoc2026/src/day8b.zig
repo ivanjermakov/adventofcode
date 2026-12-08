@@ -28,18 +28,18 @@ pub fn solve(input: []const u8, offset: usize) ![]const u8 {
     return pw;
 }
 
+/// https://www.reddit.com/r/adventofcode/s/TPyYGrkJwf
 pub fn reduce(idx: usize, seed_len: usize) usize {
-    const t = b: {
-        var step: usize = 1;
-        var len: usize = seed_len;
-        while (len <= idx) {
-            len += step;
-            step += 1;
-        }
-        break :b .{ step - 1, len };
-    };
-    if (idx < seed_len) return idx;
-    return reduce((t[0] - 1) + (t[1] - 1 - idx), seed_len);
+    var i: u128 = @intCast(idx);
+    const len: u128 = @intCast(seed_len);
+    while (i >= len) {
+        i -= len;
+        const root = std.math.sqrt(1 + 8 * i);
+        const n = @divFloor(root, 2) + @intFromBool(root % 2 != 0);
+        const sum = n * (n - 1) / 2;
+        i = 2 * (n - 1) - (i - sum);
+    }
+    return @intCast(i);
 }
 
 test {
