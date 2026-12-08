@@ -40,8 +40,12 @@ pub fn main(init: std.process.Init) !void {
     if (eql(u8, last_arg, "6b")) std.debug.print("{any}\n", .{try @import("day6b.zig").solve(input, 2026, .{ .{ 47, 30 }, .{ 29, 59 }, .{ 56, 35 } })});
     if (eql(u8, last_arg, "7a")) std.debug.print("{any}\n", .{try @import("day7a.zig").solve(input, "SHOVEL")});
     if (eql(u8, last_arg, "7b")) try @import("day7b.zig").solve(input);
-    if (eql(u8, last_arg, "8a")) {
-        const res = try @import("day8a.zig").solve(input);
+    if (startsWith(u8, last_arg, "8")) {
+        const res = b: {
+            if (eql(u8, last_arg, "8a")) break :b try @import("day8a.zig").solve(input);
+            if (eql(u8, last_arg, "8b")) break :b try @import("day8b.zig").solve(input, 100000000000000);
+            return error.PuzzleNotFound;
+        };
         defer core.alloc.free(res);
         std.debug.print("{s}\n", .{res});
     }
