@@ -33,6 +33,7 @@ pub fn main(init: std.process.Init) !void {
         if (eql(u8, last_arg, "6b")) break :b null;
         if (startsWith(u8, last_arg, "7")) break :b null;
         if (startsWith(u8, last_arg, "8")) break :b null;
+        if (startsWith(u8, last_arg, "9")) break :b null;
         return error.PuzzleNotFound;
     };
     if (result) |r| std.debug.print("{}\n", .{r});
@@ -49,6 +50,7 @@ pub fn main(init: std.process.Init) !void {
         defer core.alloc.free(res);
         std.debug.print("{s}\n", .{res});
     }
+    if (eql(u8, last_arg, "9a")) std.debug.print("{}\n", .{try @import("day9a.zig").solve(input)});
 }
 
 test {
