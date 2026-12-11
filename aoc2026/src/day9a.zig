@@ -44,30 +44,12 @@ fn deduce(grid: *std.AutoHashMapUnmanaged(Pos2i, u8)) bool {
         const right_b = right == null or right == '#' or right == '|' or right == 'L' or right == 'F';
 
         const c: ?u8 = b: {
-            if ((up_c and down_c and !left_c and !right_c) or
-                (left_b and right_b and !up_b and !down_b))
-                break :b '|';
-
-            if ((left_c and right_c and !up_c and !down_c) or
-                (up_b and down_b and !left_b and !right_b))
-                break :b '-';
-
-            if ((down_c and right_c and !up_c and !left_c) or
-                (up_b and left_b and !down_b and !right_b))
-                break :b 'F';
-
-            if ((down_c and left_c and !up_c and !right_c) or
-                (up_b and right_b and !down_b and !left_b))
-                break :b '7';
-
-            if ((up_c and right_c and !down_c and !left_c) or
-                (down_b and left_b and !up_b and !right_b))
-                break :b 'L';
-
-            if ((up_c and left_c and !down_c and !right_c) or
-                (down_b and right_b and !up_b and !left_b))
-                break :b 'J';
-
+            if ((up_c and down_c and !left_c and !right_c) or (left_b and right_b and !up_b and !down_b)) break :b '|';
+            if ((left_c and right_c and !up_c and !down_c) or (up_b and down_b and !left_b and !right_b)) break :b '-';
+            if ((down_c and right_c and !up_c and !left_c) or (up_b and left_b and !down_b and !right_b)) break :b 'F';
+            if ((down_c and left_c and !up_c and !right_c) or (up_b and right_b and !down_b and !left_b)) break :b '7';
+            if ((up_c and right_c and !down_c and !left_c) or (down_b and left_b and !up_b and !right_b)) break :b 'L';
+            if ((up_c and left_c and !down_c and !right_c) or (down_b and right_b and !up_b and !left_b)) break :b 'J';
             break :b null;
         };
         if (c != null) {
